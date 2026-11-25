@@ -45,3 +45,41 @@ export interface StartupSetting {
   supported: boolean
   enabled: boolean
 }
+
+/** One slide's text, legacy Tamil fonts already decoded to Unicode. */
+export interface LyricSlide {
+  /** Slide number as PowerPoint counts it (type it + Enter in the slideshow to jump there). */
+  n: number
+  lines: string[]
+}
+
+export interface SongLyrics {
+  number: string
+  slides: LyricSlide[]
+}
+
+export interface LyricsStatus {
+  ready: boolean
+  done: number
+  total: number
+}
+
+export interface Play {
+  number: string
+  /** Epoch milliseconds. */
+  at: number
+}
+
+export interface SetlistItem {
+  /** Unique within the list (the same song may be sung twice). */
+  id: string
+  number: string
+  played: boolean
+}
+
+/** The operator's own data on this computer. */
+export interface Library {
+  favourites: string[]
+  plays: Play[]
+  setlist: SetlistItem[]
+}

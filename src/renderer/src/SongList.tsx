@@ -1,6 +1,7 @@
 import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } from 'react'
-import type { SearchHit } from '../../shared/search/engine.ts'
+import { highlightLine } from '../../shared/search/lyrics.ts'
 import type { Song } from '../../shared/types.ts'
+import type { SongHit } from './hits.ts'
 import { Icon } from './Icon.tsx'
 
 /**
@@ -19,14 +20,15 @@ export interface SongListHandle {
 }
 
 interface Props {
-  hits: SearchHit<Song>[]
+  hits: SongHit[]
   selected: number
+  favourites: Set<string>
   primaryLanguage: string
   onSelect(i: number): void
   onOpen(s: Song): void
 }
 
-export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hits, selected, primaryLanguage, onSelect, onOpen }, ref) {
+export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hits, selected, favourites, primaryLanguage, onSelect, onOpen }, ref) {
   const box = useRef<HTMLDivElement>(null)
   const [scroll, setScroll] = useState(0)
   const [height, setHeight] = useState(600)
@@ -64,6 +66,7 @@ export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hi
         top={i * ROW}
         index={i}
         active={i === selected}
+        fav={favourites.has(h.item.number)}
         badge={h.item.language !== primaryLanguage}
         onSelect={onSelect}
         onOpen={onOpen}
@@ -78,11 +81,12 @@ export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hi
   )
 })
 
-const Row = memo(function Row({ hit, top, index, active, badge, onSelect, onOpen }: {
-  hit: SearchHit<Song>
+const Row = memo(function Row({ hit, top, index, active, fav, badge, onSelect, onOpen }: {
+  hit: SongHit
   top: number
   index: number
   active: boolean
+  fav: boolean
   badge: boolean
   onSelect(i: number): void
   onOpen(s: Song): void
@@ -99,11 +103,22 @@ const Row = memo(function Row({ hit, top, index, active, badge, onSelect, onOpen
     >
       <div className="row-num">{s.number}</div>
       <div className="row-main">
-        <div className="row-name">{highlight(s.name, hit.nameMatches)}</div>
-        {s.tamilName && <div className="row-tamil">{s.tamilName}</div>}
-        {!s.tamilName && s.alias && <div className="row-alias">{s.alias}</div>}
+        <div className="row-name">
+          {fav && <Icon name="star" className="row-fav" />}
+          {highlight(s.name, hit.nameMatches)}
+        </div>
+        {hit.lyric ? (
+          <div className="row-lyric" title={`From the lyrics, slide ${hit.lyric.slide}`}>
+            <Icon name="quote" />
+            <span className="row-lyric-text">
+              {highlightLine(hit.lyric.text, hit.lyric.words).map((p, k) => (p.hit ? <mark key={k}>{p.text}</mark> : <span key={k}>{p.text}</span>))}
+            </span>
+          </div>
+        ) : s.tamilName ? <div className="row-tamil">{s.tamilName}</div>
+          : s.alias ? <div className="row-alias">{s.alias}</div> : null}
       </div>
       <div className="row-meta">
+        {hit.lyric && <span className="pill lyric-pill" title="Found in the lyrics">Slide {hit.lyric.slide}</span>}
         {s.chord && <span className="pill chord">{s.chord}</span>}
         {badge && <span className={`pill lang lang-${s.language}`}>{s.language.charAt(0).toUpperCase() + s.language.slice(1)}</span>}
         {s.hasSlides

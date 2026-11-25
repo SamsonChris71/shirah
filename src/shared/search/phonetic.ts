@@ -1,3 +1,5 @@
+import { hasTamil, romanize } from '../tamil/romanize.ts'
+
 /**
  * Tanglish phonetic canonicalisation.
  *
@@ -58,6 +60,9 @@ export function canonicalWord(word: string): string {
     .replace(/^w/, 'v')
     .replace(/^v(?=[uo])/, '') //      Vummai = Ummai, Vuyir = Uyir (glide before u/o)
 
+  // ன்ற: "nandri" = "nanri", "endrum" = "enrum".
+  w = w.replace(/ndr/g, 'nr')
+
   // 2. Digraphs first: ழ, aspiration, sibilants. Then the stray "h" and glide "y".
   w = w
     .replace(/zh|z/g, 'L') //          ழ (also the l-family below)
@@ -88,10 +93,15 @@ export function canonicalWord(word: string): string {
   return w
 }
 
-/** Splits a title into raw tokens (kept for highlighting) and their codes. */
+export const WORD_SEP = /[\s\-_/,.;:!?()'"‘’“”]+/
+
+/**
+ * Splits text into raw tokens (kept for highlighting) and their codes. Tamil
+ * script is romanised first, so Tamil and Tanglish meet in the same codes.
+ */
 export function tokenize(text: string): { raw: string[]; codes: string[] } {
-  const raw = text.split(/[\s\-_/,.;:!?()'"]+/).filter(Boolean)
-  return { raw, codes: raw.map(canonicalWord) }
+  const raw = text.split(WORD_SEP).filter(Boolean)
+  return { raw, codes: raw.map((w) => canonicalWord(hasTamil(w) ? romanize(w) : w)) }
 }
 
 /**

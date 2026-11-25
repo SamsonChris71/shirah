@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { OpenResult, Song, StartupSetting, SyncStatus } from '../shared/types.ts'
+import type { Library, LyricsStatus, OpenResult, Song, SongLyrics, StartupSetting, SyncStatus } from '../shared/types.ts'
 
 function on<T>(channel: string, cb: (v: T) => void): () => void {
   const h = (_e: IpcRendererEvent, v: T) => cb(v)
@@ -21,6 +21,14 @@ const api = {
   retrySync: (): void => ipcRenderer.send('sync:retry'),
   setTheme: (t: 'dark' | 'light'): void => ipcRenderer.send('theme:set', t),
   version: (): Promise<string> => ipcRenderer.invoke('app:version'),
+  /** Every song's slide text (null while still being read). */
+  getLyrics: (): Promise<SongLyrics[] | null> => ipcRenderer.invoke('lyrics:get'),
+  lyricsStatus: (): Promise<LyricsStatus> => ipcRenderer.invoke('lyrics:status'),
+  onLyricsStatus: (cb: (s: LyricsStatus) => void) => on('lyrics:status', cb),
+  getLibrary: (): Promise<Library> => ipcRenderer.invoke('library:get'),
+  saveLibrary: (lib: Library): void => ipcRenderer.send('library:save', lib),
+  /** Opens the song library's "report a problem" form in the browser. */
+  openReport: (url: string): void => ipcRenderer.send('report:open', url),
   /** Start Shirah automatically when the current user signs in. */
   getStartup: (): Promise<StartupSetting> => ipcRenderer.invoke('startup:get'),
   setStartup: (enabled: boolean): Promise<StartupSetting> => ipcRenderer.invoke('startup:set', enabled),

@@ -153,6 +153,18 @@ export function loadSongs(): Song[] {
 
 export const hasSongs = (): boolean => songsCache.length > 0
 
+/** Every song that has slides: its number, repo path and the file's git hash. */
+export function slideFiles(): { number: string; path: string; sha: string }[] {
+  const st = loadState()
+  const out: { number: string; path: string; sha: string }[] = []
+  for (const s of songsCache) {
+    const path = pptPaths.get(s.number.toLowerCase())
+    const f = path ? st.files[path] : undefined
+    if (path && f) out.push({ number: s.number, path, sha: f.sha })
+  }
+  return out
+}
+
 export function findSong(number: string): { song: Song; path: string } | null {
   const song = songsCache.find((s) => s.number.toLowerCase() === number.toLowerCase())
   const path = pptPaths.get(number.toLowerCase())

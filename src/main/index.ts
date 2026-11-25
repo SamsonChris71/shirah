@@ -1,9 +1,12 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, nativeTheme, shell } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { SONG_REPO } from '../shared/config.ts'
 import type { SyncStatus } from '../shared/types.ts'
 import { hasSongs, loadSongs } from './catalog.ts'
 import { ensureFonts } from './fonts.ts'
+import { loadLibrary, saveLibrary } from './library.ts'
+import { buildLyrics, getLyrics, lyricsStatus } from './lyrics.ts'
 import { openSong, wipeTemp } from './opener.ts'
 import { getStartup, setStartup } from './startup.ts'
 import { syncSongs } from './sync.ts'
@@ -79,8 +82,13 @@ async function runSync(): Promise<void> {
   } finally {
     syncing = false
     win?.webContents.send('songs:changed')
+    refreshLyrics()
   }
 }
+
+// ---------- lyrics ----------
+
+const refreshLyrics = () => void buildLyrics((s) => win?.webContents.send('lyrics:status', s))
 
 // ---------- window ----------
 
@@ -110,7 +118,11 @@ function createWindow(): void {
       additionalArguments: [`--shirah-theme=${theme}`]
     }
   })
-  win.once('ready-to-show', () => win?.show())
+  // Open maximized (fills the screen's work area, not macOS/OS fullscreen mode).
+  win.once('ready-to-show', () => {
+    win?.maximize()
+    win?.show()
+  })
   win.on('closed', () => { win = null })
   // Never navigate away or open other windows from the UI.
   win.webContents.on('will-navigate', (e) => e.preventDefault())
@@ -158,6 +170,14 @@ ipcMain.on('theme:set', (_e, theme: Theme) => {
   applyTheme(t)
 })
 ipcMain.handle('app:version', () => app.getVersion())
+ipcMain.handle('lyrics:get', () => getLyrics())
+ipcMain.handle('lyrics:status', () => lyricsStatus())
+ipcMain.handle('library:get', () => loadLibrary())
+ipcMain.on('library:save', (_e, lib: unknown) => saveLibrary(lib))
+ipcMain.on('report:open', (_e, url: unknown) => {
+  // Only the song library's own issue form.
+  if (typeof url === 'string' && url.startsWith(`https://github.com/${SONG_REPO.owner}/${SONG_REPO.repo}/issues/new?`)) void shell.openExternal(url)
+})
 ipcMain.handle('startup:get', () => getStartup())
 ipcMain.handle('startup:set', (_e, enabled: boolean) => setStartup(enabled === true))
 
@@ -183,6 +203,7 @@ if (!app.requestSingleInstanceLock()) {
     buildMenu()
     loadSongs()
     createWindow()
+    refreshLyrics() // songs already on this computer: searchable while the update check runs
     void ensureFonts()
     void runSync()
     app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow() })

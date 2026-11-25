@@ -11,7 +11,7 @@ const MOD = api.platform === 'darwin' ? '⌘' : 'Ctrl'
 const YEAR = new Date().getFullYear()
 
 const FEATURES = [
-  { icon: 'zap', title: 'Instant search', text: 'By number, or by name in any Tanglish spelling.' },
+  { icon: 'zap', title: 'Instant search', text: 'By number, by name, or by any line of any verse, in any Tanglish spelling.' },
   { icon: 'screen', title: 'One key to present', text: 'Enter opens the slides straight into a slideshow.' },
   { icon: 'cloud', title: 'Always up to date', text: 'New songs reach every church PC at start-up.' },
   { icon: 'shield', title: 'Originals kept safe', text: 'Slides are verified and opened as read-only copies.' }
@@ -22,6 +22,10 @@ const SHORTCUTS: [string[], string][] = [
   [['↑', '↓'], 'Move through the results'],
   [['PgUp', 'PgDn'], 'Jump a page of results'],
   [['Enter'], 'Present the highlighted song'],
+  [[MOD, 'Enter'], 'Add the highlighted song to the service'],
+  [['F5'], 'Present the next song in the service'],
+  [[MOD, 'D'], 'Star / unstar the highlighted song'],
+  [[MOD, '1 2 3'], 'Service · Favourites · History'],
   [['Esc'], 'Clear the search'],
   [[MOD, 'K'], 'Focus the search box'],
   [[MOD, '/'], 'Show these shortcuts'],
@@ -92,7 +96,7 @@ export function AboutDialog({ tab, version, songCount, onTab, onClose }: {
         ) : (
           <div className="shortcuts">
             <h3>Keyboard shortcuts</h3>
-            <p className="shortcuts-sub">Shirah is built to be driven from the keyboard during worship.</p>
+            <p className="shortcuts-sub">Shirah is built to be driven from the keyboard during worship. Heard a line but not the title? Just type the line.</p>
             <ul>
               {SHORTCUTS.map(([keys, what]) => (
                 <li key={what}>

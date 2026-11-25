@@ -1,11 +1,13 @@
-import { boundedLevenshtein, canonicalWord, tokenize } from './phonetic.ts'
+import { canonicalWord, tokenize } from './phonetic.ts'
+import { queryCodes, Vocab } from './vocab.ts'
 
 /**
  * Instant song search: by number, and by Tanglish name / alias with phonetic matching.
  *
  * Index time (once per song list): every title word becomes a sound code; codes
  * are interned into a vocabulary (a few thousand unique codes), and each song
- * keeps the vocabulary ids of its name and alias words.
+ * keeps the vocabulary ids of its name, alias and Tamil-name words (the Tamil
+ * name romanised, so a different Tanglish spelling of the title still finds it).
  *
  * Query time: each query word is compared ONCE against the vocabulary (not once
  * per song), giving a similarity table. Every song is then scored with plain
@@ -20,6 +22,8 @@ export interface SearchItem {
   name: string
   alias: string
   language: string
+  /** Title in Tamil script (searched romanised). */
+  tamilName?: string
 }
 
 export interface SearchHit<T> {
@@ -49,12 +53,11 @@ interface Entry<T> {
   numberPrefix: string
   name: Field
   alias: Field | null
+  tamil: Field | null
   order: number
 }
 
 const MIN_SCORE = 0.45
-const SIM_FLOOR = 0.7
-const CACHE_SIZE = 64
 
 /** Raw tokens of a name exactly as used for highlighting. */
 export function nameTokens(name: string): string[] {
@@ -78,10 +81,8 @@ export function compareNumbers(a: string, b: string): number {
 }
 
 export class SongSearch<T extends SearchItem> {
-  private readonly vocab: string[] = []
-  private readonly vocabIds = new Map<string, number>()
+  private readonly vocab = new Vocab()
   private readonly entries: Entry<T>[]
-  private readonly simCache = new Map<string, Float32Array>()
 
   constructor(items: readonly T[]) {
     const sorted = [...items].sort((a, b) => compareNumbers(a.number, b.number))
@@ -94,6 +95,7 @@ export class SongSearch<T extends SearchItem> {
         numberPrefix: prefix,
         name: this.field(item.name),
         alias: item.alias.trim() ? this.field(item.alias) : null,
+        tamil: item.tamilName?.trim() ? this.field(item.tamilName) : null,
         order
       }
     })
@@ -106,56 +108,11 @@ export class SongSearch<T extends SearchItem> {
   private field(text: string): Field {
     const { codes } = tokenize(text)
     const ids = new Int32Array(codes.length)
-    codes.forEach((c, i) => {
-      if (!c) { ids[i] = -1; return }
-      let id = this.vocabIds.get(c)
-      if (id === undefined) { id = this.vocab.length; this.vocab.push(c); this.vocabIds.set(c, id) }
-      ids[i] = id
-    })
+    codes.forEach((c, i) => { ids[i] = c ? this.vocab.intern(c) : -1 })
     const starts: number[] = []
     let off = 0
     for (const c of codes) { if (c) { starts.push(off); off += c.length } }
     return { ids, concat: codes.join(''), starts, rawLower: text.toLowerCase().replace(/\s+/g, ' ') }
-  }
-
-  /** Similarity of one query code against every vocabulary code (0 = no match). */
-  private simTable(q: string, prefix: boolean): Float32Array {
-    const key = (prefix ? 'p:' : 'w:') + q
-    const hit = this.simCache.get(key)
-    if (hit) {
-      this.simCache.delete(key)
-      this.simCache.set(key, hit) // LRU refresh
-      return hit
-    }
-    const table = new Float32Array(this.vocab.length)
-    const ql = q.length
-    for (let i = 0; i < this.vocab.length; i++) {
-      const v = this.vocab[i]
-      let s = 0
-      if (v === q) s = 1
-      else if (prefix && v.startsWith(q)) s = ql === 1 ? 0.8 : 0.97
-      else if (ql >= 3) {
-        const max = Math.floor(ql * (1 - SIM_FLOOR))
-        if (prefix) {
-          // Still typing: compare against the start of the word, allowing one extra char.
-          let best = max + 1
-          for (let len = Math.max(1, ql - 1); len <= ql + 1 && len <= v.length; len++) {
-            best = Math.min(best, boundedLevenshtein(q, v.slice(0, len), max))
-          }
-          if (best <= max) s = 0.9 * (1 - best / ql)
-        } else {
-          const ml = Math.max(ql, v.length)
-          const d = boundedLevenshtein(q, v, Math.floor(ml * (1 - SIM_FLOOR)))
-          s = 1 - d / ml
-          if (v.startsWith(q)) s = Math.max(s, 0.9) // "tutiram" vs "tutiramE"
-        }
-        if (s < SIM_FLOOR) s = 0
-      }
-      table[i] = s
-    }
-    this.simCache.set(key, table)
-    if (this.simCache.size > CACHE_SIZE) this.simCache.delete(this.simCache.keys().next().value!)
-    return table
   }
 
   search(query: string, opts: SearchOptions = {}): SearchHit<T>[] {
@@ -189,14 +146,9 @@ export class SongSearch<T extends SearchItem> {
 
     // ---- by name / alias (phonetic)
     const { raw, codes } = tokenize(q)
-    const partialLast = !/\s$/.test(query)
-    const qc: { code: string; prefix: boolean }[] = []
-    codes.forEach((code, i) => {
-      if (!code || /^\d+$/.test(raw[i])) return
-      qc.push({ code, prefix: partialLast && i === codes.length - 1 })
-    })
+    const qc = queryCodes(raw, codes, query)
     if (qc.length && !num) {
-      const tables = qc.map((c) => this.simTable(c.code, c.prefix))
+      const tables = qc.map((c) => this.vocab.simTable(c.code, c.prefix))
       const qJoin = qc.map((c) => c.code).join('')
       const qRaw = q.toLowerCase().replace(/\s+/g, ' ')
       const used: number[] = []
@@ -257,6 +209,10 @@ export class SongSearch<T extends SearchItem> {
         if (e.alias) {
           const a = scoreField(e.alias, false)
           if (a.score * 0.98 > best) { best = a.score * 0.98; matches = [] }
+        }
+        if (e.tamil) {
+          const t = scoreField(e.tamil, false)
+          if (t.score * 0.97 > best) { best = t.score * 0.97; matches = [] }
         }
         if (best >= MIN_SCORE) put(e, best, matches)
       }

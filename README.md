@@ -1,7 +1,7 @@
 # Shirah
 
-Church song launcher. Type a song name (any Tanglish spelling) or number and press Enter:
-its PowerPoint opens straight into a full-screen slideshow. Built with Electron, React and TypeScript.
+Church song launcher. Type a song name (any Tanglish spelling), its number, or **any line of any verse**
+and press Enter: its PowerPoint opens straight into a full-screen slideshow. Built with Electron, React and TypeScript.
 `SPEC.md` has the full agreed requirements.
 
 ## Run
@@ -53,10 +53,14 @@ Installers are written to `dist/`. A Mac can build all three. Windows and Linux 
 | Startup sync over HTTPS (GitHub API + raw downloads, no git needed) | `src/main/sync.ts` |
 | Temp read-only `.ppsx` copy → PowerPoint slideshow, temp wipe | `src/main/opener.ts` |
 | Silent font install (Windows installer: `build/installer.nsh`) | `src/main/fonts.ts` |
-| UI (virtualised list, keyboard, themes) | `src/renderer/src/` |
+| Lyrics out of the `.pptx` files (zip + slide XML, no dependency), cached per file hash | `src/main/pptx.ts`, `src/main/lyrics.ts` |
+| Legacy Tamil fonts (Tamil-049, Tamil Bible) → Unicode; Tamil → Tanglish for search | `src/shared/tamil/` |
+| Lyrics search (inverted index over slides, same sound codes as titles) | `src/shared/search/lyrics.ts` |
+| Favourites, play history, service setlist (`library.json`) | `src/main/library.ts`, `src/renderer/src/useLibrary.ts` |
+| UI (virtualised list, service plan, preview, keyboard, themes) | `src/renderer/src/` |
 
 ## Data location
 
-Downloaded songs and preferences: the OS app-data folder
+Downloaded songs, the lyrics cache (`lyrics.json`), favourites/history/setlist (`library.json`) and preferences: the OS app-data folder
 (`%APPDATA%/shirah`, `~/Library/Application Support/shirah`, `~/.config/shirah`).
 Temporary slide copies: `<OS temp>/shirah-slides`, wiped at every start and quit.
