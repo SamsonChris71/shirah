@@ -1,0 +1,62 @@
+# Shirah
+
+Church song launcher. Type a song name (any Tanglish spelling) or number and press Enter:
+its PowerPoint opens straight into a full-screen slideshow. Built with Electron, React and TypeScript.
+`SPEC.md` has the full agreed requirements.
+
+## Run
+
+```bash
+npm install
+npm run dev          # development
+npm test             # phonetic search tests
+npm run bench        # per-keystroke search latency over the real song list
+npm run search -- "anantha thuthi" "yesu"   # inspect ranking + sound codes while tuning
+npm run typecheck
+```
+
+## Songs
+
+Songs live in **github.com/etzm-media/shirah-songs** (`songs.json` + `PPTs/<number>.pptx`; its README
+explains how to add, change or remove a song). Each install pulls changes from it at every start.
+
+Installers contain **no songs**: the first boot downloads every song and PPT, and later starts download
+only what changed. Publishing a song change never needs a new installer.
+
+- `npm run songs:migrate`: one-time conversion of `../../SongIndexApplication` into `../shirah-songs`.
+
+## Brand and icons
+
+The logo is a golden cross whose foot becomes a music note head, inside a halo of glory, on a
+royal-purple tile. The artwork lives in `scripts/logo.mjs`, and the in-app copy is `src/renderer/src/Logo.tsx`.
+After changing the artwork, run `npm run icons` to regenerate `build/icon.{png,ico,icns}`, `build/icons/`,
+`resources/brand/` and the favicon.
+
+## Package installers
+
+```bash
+npm run dist:all     # every installer this computer can build, with a summary at the end
+npm run dist:all -- win linux   # only some platforms
+npm run dist:win     # Shirah-Setup-<version>.exe (per-machine NSIS, installs slide fonts silently)
+npm run dist:mac     # universal .dmg
+npm run dist:linux   # .deb + AppImage
+```
+
+Installers are written to `dist/`. A Mac can build all three. Windows and Linux machines can build\nWindows and Linux, but not the macOS `.dmg`.\n\nBump `version` in package.json for each release. Signing and notarising are not set up yet.
+
+## How it works
+
+| Concern | Where |
+|---|---|
+| Tanglish phonetic search (sound codes, Levenshtein, ranking) | `src/shared/search/` |
+| Local song store, read-only files, hash verification | `src/main/catalog.ts` |
+| Startup sync over HTTPS (GitHub API + raw downloads, no git needed) | `src/main/sync.ts` |
+| Temp read-only `.ppsx` copy → PowerPoint slideshow, temp wipe | `src/main/opener.ts` |
+| Silent font install (Windows installer: `build/installer.nsh`) | `src/main/fonts.ts` |
+| UI (virtualised list, keyboard, themes) | `src/renderer/src/` |
+
+## Data location
+
+Downloaded songs and preferences: the OS app-data folder
+(`%APPDATA%/shirah`, `~/Library/Application Support/shirah`, `~/.config/shirah`).
+Temporary slide copies: `<OS temp>/shirah-slides`, wiped at every start and quit.

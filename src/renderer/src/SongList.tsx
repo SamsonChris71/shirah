@@ -1,0 +1,126 @@
+import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import type { SearchHit } from '../../shared/search/engine.ts'
+import type { Song } from '../../shared/types.ts'
+import { Icon } from './Icon.tsx'
+
+/**
+ * Virtualised result list: only the rows in view are rendered, so showing all
+ * songs or updating on every keystroke stays instant.
+ */
+
+const ROW = 72
+const OVERSCAN = 6
+const SEP = /([\s\-_/,.;:!?()'"]+)/
+
+export interface SongListHandle {
+  ensureVisible(index: number): void
+  scrollToTop(): void
+  visibleRows(): number
+}
+
+interface Props {
+  hits: SearchHit<Song>[]
+  selected: number
+  primaryLanguage: string
+  onSelect(i: number): void
+  onOpen(s: Song): void
+}
+
+export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hits, selected, primaryLanguage, onSelect, onOpen }, ref) {
+  const box = useRef<HTMLDivElement>(null)
+  const [scroll, setScroll] = useState(0)
+  const [height, setHeight] = useState(600)
+
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setHeight(el.clientHeight))
+    ro.observe(el)
+    setHeight(el.clientHeight)
+    return () => ro.disconnect()
+  }, [])
+
+  useImperativeHandle(ref, () => ({
+    ensureVisible(i) {
+      const el = box.current
+      if (!el) return
+      const top = i * ROW
+      if (top < el.scrollTop) el.scrollTop = top
+      else if (top + ROW > el.scrollTop + el.clientHeight) el.scrollTop = top + ROW - el.clientHeight
+    },
+    scrollToTop() { if (box.current) box.current.scrollTop = 0 },
+    visibleRows() { return Math.floor((box.current?.clientHeight ?? 600) / ROW) }
+  }), [])
+
+  const first = Math.max(0, Math.floor(scroll / ROW) - OVERSCAN)
+  const last = Math.min(hits.length, Math.ceil((scroll + height) / ROW) + OVERSCAN)
+  const rows = []
+  for (let i = first; i < last; i++) {
+    const h = hits[i]
+    rows.push(
+      <Row
+        key={h.item.number}
+        hit={h}
+        top={i * ROW}
+        index={i}
+        active={i === selected}
+        badge={h.item.language !== primaryLanguage}
+        onSelect={onSelect}
+        onOpen={onOpen}
+      />
+    )
+  }
+
+  return (
+    <div className="list" ref={box} onScroll={(e) => setScroll(e.currentTarget.scrollTop)} role="listbox" aria-label="Songs">
+      <div className="list-inner" style={{ height: hits.length * ROW }}>{rows}</div>
+    </div>
+  )
+})
+
+const Row = memo(function Row({ hit, top, index, active, badge, onSelect, onOpen }: {
+  hit: SearchHit<Song>
+  top: number
+  index: number
+  active: boolean
+  badge: boolean
+  onSelect(i: number): void
+  onOpen(s: Song): void
+}) {
+  const s = hit.item
+  return (
+    <div
+      className={`row ${active ? 'active' : ''} ${s.hasSlides ? '' : 'no-slides'}`}
+      style={{ transform: `translateY(${top}px)` }}
+      role="option"
+      aria-selected={active}
+      onMouseMove={() => { if (!active) onSelect(index) }}
+      onClick={() => { onSelect(index); onOpen(s) }}
+    >
+      <div className="row-num">{s.number}</div>
+      <div className="row-main">
+        <div className="row-name">{highlight(s.name, hit.nameMatches)}</div>
+        {s.tamilName && <div className="row-tamil">{s.tamilName}</div>}
+        {!s.tamilName && s.alias && <div className="row-alias">{s.alias}</div>}
+      </div>
+      <div className="row-meta">
+        {s.chord && <span className="pill chord">{s.chord}</span>}
+        {badge && <span className={`pill lang lang-${s.language}`}>{s.language.charAt(0).toUpperCase() + s.language.slice(1)}</span>}
+        {s.hasSlides
+          ? <span className="row-go"><Icon name="play" /></span>
+          : <span className="pill muted"><Icon name="slash" /> No slides</span>}
+      </div>
+    </div>
+  )
+})
+
+function highlight(name: string, matches: number[]) {
+  if (!matches.length) return name
+  const set = new Set(matches)
+  let tokenIndex = -1
+  return name.split(SEP).map((part, i) => {
+    if (!part || SEP.test(part)) return <span key={i}>{part}</span>
+    tokenIndex++
+    return set.has(tokenIndex) ? <mark key={i}>{part}</mark> : <span key={i}>{part}</span>
+  })
+}

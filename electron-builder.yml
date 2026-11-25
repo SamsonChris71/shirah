@@ -1,0 +1,68 @@
+appId: org.endtimezion.shirah
+productName: Shirah
+copyright: Copyright © 2026 End Time Zion Ministries · Made with love by ETZM Media Team
+directories:
+  buildResources: build
+  output: dist
+files:
+  - out/**/*
+  - package.json
+# Only the app and the slide fonts ship in the installer. Songs and PPTs are
+# downloaded from github.com/etzm-media/shirah-songs on first boot.
+extraResources:
+  - from: resources/fonts
+    to: fonts
+  # Window icon on Windows/Linux (the app icon itself comes from build/icon.*).
+  - from: resources/brand
+    to: brand
+
+# Installing a newer installer over an existing install upgrades it in place
+# (same appId); the downloaded songs in each user's app data are kept.
+# Bump "version" in package.json for every release.
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Shirah-Setup-${version}.${ext}
+nsis:
+  oneClick: false
+  # Install once for every user on the PC (Program Files, needs admin).
+  perMachine: true
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Shirah
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  installerHeaderIcon: build/icon.ico
+  uninstallDisplayName: Shirah
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  # Silently installs the slide fonts system-wide (build/installer.nsh).
+  include: build/installer.nsh
+
+mac:
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch: [universal]
+  category: public.app-category.music
+  artifactName: Shirah-${version}-mac.${ext}
+dmg:
+  title: Shirah ${version}
+
+linux:
+  icon: build/icons
+  target:
+    - target: deb
+      arch: [x64]
+    - target: AppImage
+      arch: [x64]
+  category: AudioVideo
+  maintainer: End Time Zion Ministries
+  artifactName: Shirah-${version}-linux-${arch}.${ext}
+deb:
+  packageCategory: sound

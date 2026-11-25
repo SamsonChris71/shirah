@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a33b8"/>
+      <stop offset=".55" stop-color="#2b1d78"/>
+      <stop offset="1" stop-color="#170f45"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="430" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#ff9f5a" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ff9f5a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6dc"/>
+      <stop offset=".5" stop-color="#ffd773"/>
+      <stop offset="1" stop-color="#f0a92e"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b0628" flood-opacity=".55"/>
+    </filter>
+    <clipPath id="body"><rect x="24" y="24" width="976" height="976" rx="216"/></clipPath>
+  </defs>
+  <g clip-path="url(#body)">
+    <rect x="24" y="24" width="976" height="976" fill="url(#bg)"/>
+    <rect x="24" y="24" width="976" height="976" fill="url(#glow)"/>
+    <g stroke="#ffd98a" stroke-linecap="round" opacity=".11" stroke-width="6">
+      <line x1="742.0" y1="430.0" x2="1072.0" y2="430.0"/><line x1="724.5" y1="518.0" x2="1029.4" y2="644.3"/><line x1="674.6" y1="592.6" x2="908.0" y2="826.0"/><line x1="600.0" y1="642.5" x2="726.3" y2="947.4"/><line x1="512.0" y1="660.0" x2="512.0" y2="990.0"/><line x1="424.0" y1="642.5" x2="297.7" y2="947.4"/><line x1="349.4" y1="592.6" x2="116.0" y2="826.0"/><line x1="299.5" y1="518.0" x2="-5.4" y2="644.3"/><line x1="282.0" y1="430.0" x2="-48.0" y2="430.0"/><line x1="299.5" y1="342.0" x2="-5.4" y2="215.7"/><line x1="349.4" y1="267.4" x2="116.0" y2="34.0"/><line x1="424.0" y1="217.5" x2="297.7" y2="-87.4"/><line x1="512.0" y1="200.0" x2="512.0" y2="-130.0"/><line x1="600.0" y1="217.5" x2="726.3" y2="-87.4"/><line x1="674.6" y1="267.4" x2="908.0" y2="34.0"/><line x1="724.5" y1="342.0" x2="1029.4" y2="215.7"/>
+    </g>
+    <rect x="24" y="24" width="976" height="488" fill="url(#sheen)"/>
+  </g>
+  <circle cx="512" cy="430" r="178" fill="none" stroke="#ffd98a" stroke-opacity=".55" stroke-width="12"/>
+  <g filter="url(#shadow)" fill="url(#gold)">
+    <rect x="478" y="222" width="68" height="520" rx="20"/>
+    <rect x="334" y="364" width="356" height="68" rx="20"/>
+    <ellipse cx="452" cy="742" rx="104" ry="74" transform="rotate(-24 452 742)"/>
+  </g>
+</svg>
