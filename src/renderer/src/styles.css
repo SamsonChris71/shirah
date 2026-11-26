@@ -710,6 +710,45 @@ kbd {
 @keyframes float { 50% { transform: translateY(-6px); } }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 
+/* ---------- seasonal: christmas (html[data-season='christmas']) ---------- */
+.brand-mark { position: relative; display: block; flex: none; }
+.brand-hat, .nativity { display: none; }
+
+[data-season='christmas'][data-theme='dark'] {
+  --bg-glow: radial-gradient(900px 420px at 30% -220px, rgba(214, 52, 72, .17), transparent 70%), radial-gradient(900px 420px at 72% -220px, rgba(46, 158, 91, .13), transparent 70%), radial-gradient(600px 260px at 50% -180px, rgba(255, 196, 92, .07), transparent 70%);
+  --accent: #e5485c;
+  --accent-strong: #f36d7e;
+  --accent-soft: rgba(229, 72, 92, .14);
+  --accent-ring: rgba(229, 72, 92, .45);
+  --snow: rgba(255, 255, 255, .9);
+}
+[data-season='christmas'][data-theme='light'] {
+  --bg-glow: radial-gradient(900px 420px at 30% -220px, rgba(200, 40, 60, .09), transparent 70%), radial-gradient(900px 420px at 72% -220px, rgba(36, 131, 74, .09), transparent 70%), radial-gradient(600px 260px at 50% -180px, rgba(240, 169, 46, .07), transparent 70%);
+  --accent: #c42a3f;
+  --accent-strong: #a81f33;
+  --accent-soft: rgba(196, 42, 63, .08);
+  --accent-ring: rgba(196, 42, 63, .32);
+  --snow: rgba(120, 140, 170, .55);
+}
+[data-season='christmas'] .snowfall { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; color: var(--snow); -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 110px, rgba(0, 0, 0, .55) 45%, rgba(0, 0, 0, .3) 100%); }
+[data-season='christmas'] .app { position: relative; z-index: 1; }
+[data-season='christmas'] .brand-logo { filter: drop-shadow(0 4px 12px rgba(214, 52, 72, .3)); }
+[data-season='christmas'] .brand-hat { display: block; position: absolute; width: 30px; height: 24px; left: 3px; top: -14px; transform: rotate(12deg); transform-origin: 50% 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); pointer-events: none; transition: transform .3s var(--ease); }
+[data-season='christmas'] .brand:hover .brand-hat { transform: rotate(4deg) translateY(-1px); }
+
+/* footer nativity: a faint silhouette, only where there is room for it */
+[data-season='christmas'] .statusbar { position: relative; height: 50px; }
+[data-season='christmas'] .statusbar > :not(.nativity) { position: relative; z-index: 1; }
+[data-season='christmas'] .nativity { position: absolute; bottom: 0; left: calc(50% - 340px); width: 420px; height: 50px; pointer-events: none; z-index: 0; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 88%, transparent); }
+.nativity-shadow { fill: var(--text); stroke: var(--text); stroke-width: 0; opacity: .2; }
+.nativity-stroke { stroke-width: 1.6; fill: none; }
+.nativity-ground { opacity: .5; }
+[data-theme='light'] .nativity-shadow { opacity: .16; }
+.nativity-twinkle { transform-origin: 340px 6px; animation: twinkle 3.2s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .45; transform: scale(.8); } }
+@media (min-width: 1180px) { [data-season='christmas'] .nativity { display: block; } }
+[data-season='christmas'] .brand-tag { color: var(--gold); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 760px) {
   .workspace { padding: 4px 16px 12px; }

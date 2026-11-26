@@ -4,6 +4,7 @@ import { LyricsIndex } from '../../shared/search/lyrics.ts'
 import type { LyricsStatus, Song, SongLyrics, SyncStatus } from '../../shared/types.ts'
 import { api } from './api.ts'
 import { AboutDialog, type AboutTab } from './AboutDialog.tsx'
+import { Nativity, SantaHat, Snowfall } from './Christmas.tsx'
 import { mergeHits, type SongHit } from './hits.ts'
 import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
@@ -12,6 +13,7 @@ import { Sidebar, type SideTab } from './Sidebar.tsx'
 import { Splash } from './Splash.tsx'
 import { SongList, type SongListHandle } from './SongList.tsx'
 import { useLibrary } from './useLibrary.ts'
+import { currentSeason } from './season.ts'
 
 type Theme = 'dark' | 'light'
 type Drawer = 'left' | 'right' | null
@@ -19,6 +21,7 @@ interface Toast { id: number; kind: 'info' | 'error'; text: string }
 
 const PRIMARY_LANGUAGE = 'tamil'
 const MOD = api.platform === 'darwin' ? '⌘' : 'Ctrl'
+const SEASON = currentSeason()
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function App() {
@@ -217,13 +220,17 @@ export function App() {
 
   return (
     <div className="app">
+      {SEASON === 'christmas' && <Snowfall />}
       <header className="titlebar">
         <div className="titlebar-left">
           <button className="brand" onClick={() => setAbout('about')} title="About Shirah">
-            <Logo size={34} className="brand-logo" />
+            <span className="brand-mark">
+              <Logo size={34} className="brand-logo" />
+              {SEASON === 'christmas' && <SantaHat className="brand-hat" />}
+            </span>
             <span className="brand-text">
               <span className="brand-name">Shirah</span>
-              <span className="brand-tag">Songs of Zion</span>
+              <span className="brand-tag">{SEASON === 'christmas' ? 'Merry Christmas' : 'Songs of Zion'}</span>
             </span>
           </button>
           <button
@@ -368,6 +375,7 @@ export function App() {
       </div>
 
       <footer className="statusbar">
+        {SEASON === 'christmas' && <Nativity />}
         <span className="status-left">
           <Icon name="music" />
           {songs.length.toLocaleString()} songs in the library
