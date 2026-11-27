@@ -1,7 +1,7 @@
 # Shirah
 
 Church song launcher. Type a song name (any Tanglish spelling), its number, or **any line of any verse**
-and press Enter: its PowerPoint opens straight into a full-screen slideshow. Built with Electron, React and TypeScript.
+and press Enter: its PowerPoint opens straight into a full-screen slideshow (in Presenter View on Windows when a projector is attached). Built with Electron, React and TypeScript.
 `SPEC.md` has the full agreed requirements.
 
 ## Run
