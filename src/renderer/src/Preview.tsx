@@ -5,10 +5,10 @@ import type { LyricsStatus, Song, SongLyrics } from '../../shared/types.ts'
 import { api } from './api.ts'
 import { ago, fullDate } from './format.ts'
 import type { SongHit } from './hits.ts'
+import { categoryStyle } from './category.ts'
 import { Icon } from './Icon.tsx'
 
 const MOD = api.platform === 'darwin' ? '⌘' : 'Ctrl'
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /**
  * The highlighted song, before it goes on the screen: its details, when it was
@@ -89,7 +89,8 @@ export function Preview({ hit, lyrics, lyricsStatus, favourite, lastPlayed, year
         {s.alias && <div className="preview-alias">Also known as {s.alias}</div>}
         <div className="preview-pills">
           {s.chord && <span className="pill chord" title="Key">{s.chord}</span>}
-          <span className={`pill lang lang-${s.language}`}>{cap(s.language)}</span>
+          <span className="pill cat" style={categoryStyle(s.category)} title="Category">{s.category}</span>
+          {s.language && s.language !== s.category && <span className="pill" title="Language">Sung in {s.language}</span>}
           {slides.length > 0 && <span className="pill">{slides.length} slide{slides.length === 1 ? '' : 's'}</span>}
         </div>
         <div className="preview-stats">

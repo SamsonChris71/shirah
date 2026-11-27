@@ -113,6 +113,10 @@ export function readVerified(r: { file: string; sha: string }): Buffer | null {
 
 const str = (v: unknown): string => (typeof v === 'string' ? v.trim() : typeof v === 'number' ? String(v) : '')
 
+/** "NEW", "new", " tamil  chorus " → "New", "Tamil Chorus": one chip per category however it is typed. */
+const label = (s: string): string =>
+  s.toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+
 let songsCache: Song[] = []
 let pptPaths = new Map<string, string>()
 
@@ -144,7 +148,8 @@ export function loadSongs(): Song[] {
       alias: str(e.alias),
       tamilName: str(e.tamilName),
       chord: /^n\/?a$/i.test(str(e.chord)) ? '' : str(e.chord),
-      language: str(e.language).toLowerCase() || 'tamil',
+      category: label(str(e.category) || str(e.language)) || 'Tamil',
+      language: label(str(e.language)),
       hasSlides: pptPaths.has(number.toLowerCase())
     })
   }

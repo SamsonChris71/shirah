@@ -2,6 +2,7 @@ import { forwardRef, memo, useEffect, useImperativeHandle, useRef, useState } fr
 import { highlightLine } from '../../shared/search/lyrics.ts'
 import type { Song } from '../../shared/types.ts'
 import type { SongHit } from './hits.ts'
+import { categoryStyle } from './category.ts'
 import { Icon } from './Icon.tsx'
 
 /**
@@ -23,12 +24,12 @@ interface Props {
   hits: SongHit[]
   selected: number
   favourites: Set<string>
-  primaryLanguage: string
+  primaryCategory: string
   onSelect(i: number): void
   onOpen(s: Song): void
 }
 
-export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hits, selected, favourites, primaryLanguage, onSelect, onOpen }, ref) {
+export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hits, selected, favourites, primaryCategory, onSelect, onOpen }, ref) {
   const box = useRef<HTMLDivElement>(null)
   const [scroll, setScroll] = useState(0)
   const [height, setHeight] = useState(600)
@@ -67,7 +68,7 @@ export const SongList = forwardRef<SongListHandle, Props>(function SongList({ hi
         index={i}
         active={i === selected}
         fav={favourites.has(h.item.number)}
-        badge={h.item.language !== primaryLanguage}
+        badge={h.item.category !== primaryCategory}
         onSelect={onSelect}
         onOpen={onOpen}
       />
@@ -120,7 +121,7 @@ const Row = memo(function Row({ hit, top, index, active, fav, badge, onSelect, o
       <div className="row-meta">
         {hit.lyric && <span className="pill lyric-pill" title="Found in the lyrics">Slide {hit.lyric.slide}</span>}
         {s.chord && <span className="pill chord">{s.chord}</span>}
-        {badge && <span className={`pill lang lang-${s.language}`}>{s.language.charAt(0).toUpperCase() + s.language.slice(1)}</span>}
+        {badge && <span className="pill cat" style={categoryStyle(s.category)}>{s.category}</span>}
         {s.hasSlides
           ? <span className="row-go"><Icon name="play" /></span>
           : <span className="pill muted"><Icon name="slash" /> No slides</span>}

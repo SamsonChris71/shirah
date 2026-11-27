@@ -331,11 +331,7 @@ kbd {
 }
 .pill .icon { width: 12px; height: 12px; }
 .pill.chord { font-variant-numeric: tabular-nums; }
-.pill.lang { border-color: transparent; background: color-mix(in srgb, var(--lang, var(--accent)) 16%, transparent); color: var(--lang, var(--accent)); }
-.lang-malayalam { --lang: #2ec4b6; }
-.lang-telugu { --lang: #f59f45; }
-.lang-hindi { --lang: #ef5d8f; }
-.lang-english { --lang: #4ea8ff; }
+.pill.cat { border-color: transparent; background: color-mix(in srgb, var(--cat, var(--accent)) 16%, transparent); color: var(--cat, var(--accent)); }
 .pill.muted { color: var(--muted); }
 
 .row-go {

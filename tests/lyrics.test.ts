@@ -190,8 +190,8 @@ test('highlightLine marks the matched words, keeping separators', () => {
 
 test('title search also matches the Tamil name in another spelling', () => {
   const engine = new SongSearch([
-    { number: '1', name: 'Aanantha Thuthi Oli Kaekum', alias: '', language: 'tamil', tamilName: 'ஆனந்த துதி ஒலி கேட்கும்' },
-    { number: '2', name: 'Ummai Pol', alias: '', language: 'tamil', tamilName: 'உம்மைப் போல் யாருண்டு' }
+    { number: '1', name: 'Aanantha Thuthi Oli Kaekum', alias: '', category: 'Tamil', tamilName: 'ஆனந்த துதி ஒலி கேட்கும்' },
+    { number: '2', name: 'Ummai Pol', alias: '', category: 'Tamil', tamilName: 'உம்மைப் போல் யாருண்டு' }
   ])
   assert.equal(engine.search('yaarundu')[0]?.item.number, '2')
 })

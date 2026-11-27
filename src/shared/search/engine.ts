@@ -21,7 +21,7 @@ export interface SearchItem {
   number: string
   name: string
   alias: string
-  language: string
+  category: string
   /** Title in Tamil script (searched romanised). */
   tamilName?: string
 }
@@ -34,8 +34,8 @@ export interface SearchHit<T> {
 }
 
 export interface SearchOptions {
-  /** Only songs of this language ('' or undefined = all). */
-  language?: string
+  /** Only songs of this category ('' or undefined = all). */
+  category?: string
 }
 
 interface Field {
@@ -116,8 +116,8 @@ export class SongSearch<T extends SearchItem> {
   }
 
   search(query: string, opts: SearchOptions = {}): SearchHit<T>[] {
-    const lang = opts.language || ''
-    const pool = lang ? this.entries.filter((e) => e.item.language === lang) : this.entries
+    const cat = opts.category || ''
+    const pool = cat ? this.entries.filter((e) => e.item.category === cat) : this.entries
     const q = query.trim()
     if (!q) return pool.map((e) => ({ item: e.item, score: 0, nameMatches: [] }))
 

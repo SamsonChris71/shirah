@@ -5,6 +5,9 @@ export interface SongEntry {
   alias?: string
   tamilName?: string
   chord?: string
+  /** Free-form group shown as a filter chip: "Tamil", "New", "Tamil Chorus"… */
+  category?: string
+  /** What the song is sung in: "tamil", "malayalam"… Also the category when category is missing. */
   language?: string
 }
 
@@ -15,6 +18,9 @@ export interface Song {
   alias: string
   tamilName: string
   chord: string
+  /** Display label, e.g. "Tamil Chorus" (each word capitalised). */
+  category: string
+  /** What the song is sung in, e.g. "Tamil"; '' when songs.json doesn't say. */
   language: string
   hasSlides: boolean
 }

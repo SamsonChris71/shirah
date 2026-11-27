@@ -52,18 +52,18 @@ test('bounded Levenshtein', () => {
 })
 
 const songs = [
-  { number: '1', name: 'Aanantha Thuthi Oli Kaekum', alias: '', language: 'tamil' },
-  { number: '3', name: 'Koda Kodi Sthothiram Paadi', alias: '', language: 'tamil' },
-  { number: '4', name: 'Appa Naan Vummai Parkirane', alias: '', language: 'tamil' },
-  { number: '5', name: 'Thuthipom Allaeluya Paadi', alias: '', language: 'tamil' },
-  { number: '45', name: 'Allaeluya Kartharaiyae Yaegamai Thuthiyungal', alias: '', language: 'tamil' },
-  { number: '50', name: 'Nandriyal Paadiduvom', alias: '', language: 'tamil' },
-  { number: '152', name: 'Yaesuvodu Sernthiruppathenna Baakiyam', alias: 'Yaesu Odu Sernthiruppathenna Baakiyam', language: 'tamil' },
-  { number: '631', name: 'Yaesu Nallavar', alias: '', language: 'tamil' },
-  { number: 'MAL5', name: 'Athuma Santhosham Kondaananippan', alias: '', language: 'malayalam' }
+  { number: '1', name: 'Aanantha Thuthi Oli Kaekum', alias: '', category: 'Tamil' },
+  { number: '3', name: 'Koda Kodi Sthothiram Paadi', alias: '', category: 'Tamil' },
+  { number: '4', name: 'Appa Naan Vummai Parkirane', alias: '', category: 'Tamil' },
+  { number: '5', name: 'Thuthipom Allaeluya Paadi', alias: '', category: 'Tamil' },
+  { number: '45', name: 'Allaeluya Kartharaiyae Yaegamai Thuthiyungal', alias: '', category: 'Tamil' },
+  { number: '50', name: 'Nandriyal Paadiduvom', alias: '', category: 'Tamil' },
+  { number: '152', name: 'Yaesuvodu Sernthiruppathenna Baakiyam', alias: 'Yaesu Odu Sernthiruppathenna Baakiyam', category: 'Tamil' },
+  { number: '631', name: 'Yaesu Nallavar', alias: '', category: 'Tamil' },
+  { number: 'MAL5', name: 'Athuma Santhosham Kondaananippan', alias: '', category: 'Malayalam' }
 ]
 const ss = new SongSearch(songs)
-const top = (q: string, lang?: string) => ss.search(q, { language: lang })[0]?.item.number
+const top = (q: string, cat?: string) => ss.search(q, { category: cat })[0]?.item.number
 
 test('number search: exact first, then other series, then prefixes', () => {
   assert.deepEqual(ss.search('5').map((h) => h.item.number), ['5', 'MAL5', '50'])
@@ -88,9 +88,9 @@ test('spacing differences', () => {
   assert.equal(top('yaesu odu sernth'), '152')
 })
 test('alias field is searched', () => assert.equal(top('yesu odu'), '152'))
-test('language filter', () => {
-  assert.equal(top('5', 'malayalam'), 'MAL5')
-  assert.equal(ss.search('', { language: 'malayalam' }).length, 1)
+test('category filter', () => {
+  assert.equal(top('5', 'Malayalam'), 'MAL5')
+  assert.equal(ss.search('', { category: 'Malayalam' }).length, 1)
 })
 test('empty query lists everything in natural number order', () => {
   assert.deepEqual(ss.search('').map((h) => h.item.number), ['1', '3', '4', '5', '45', '50', '152', '631', 'MAL5'])

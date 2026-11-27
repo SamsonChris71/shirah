@@ -19,10 +19,9 @@ type Theme = 'dark' | 'light'
 type Drawer = 'left' | 'right' | null
 interface Toast { id: number; kind: 'info' | 'error'; text: string }
 
-const PRIMARY_LANGUAGE = 'tamil'
+const PRIMARY_CATEGORY = 'Tamil'
 const MOD = api.platform === 'darwin' ? '⌘' : 'Ctrl'
 const SEASON = currentSeason()
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export function App() {
   const [status, setStatus] = useState<SyncStatus | null>(null)
@@ -30,7 +29,7 @@ export function App() {
   const [lyrics, setLyrics] = useState<SongLyrics[] | null>(null)
   const [lyricsStatus, setLyricsStatus] = useState<LyricsStatus | null>(null)
   const [query, setQuery] = useState('')
-  const [language, setLanguage] = useState('')
+  const [category, setCategory] = useState('')
   const [selected, setSelected] = useState(0)
   const [theme, setTheme] = useState<Theme>(api.initialTheme)
   const [toast, setToast] = useState<Toast | null>(null)
@@ -75,16 +74,18 @@ export function App() {
     () => mergeHits(query, titleHits, lyricHits, byNumber, lyricsByNumber),
     [query, titleHits, lyricHits, byNumber, lyricsByNumber]
   )
-  const languages = useMemo(() => {
+  const categories = useMemo(() => {
     const counts = new Map<string, number>()
-    for (const s of songs ?? []) counts.set(s.language, 0)
-    for (const h of allHits) counts.set(h.item.language, (counts.get(h.item.language) ?? 0) + 1)
+    for (const s of songs ?? []) counts.set(s.category, 0)
+    for (const h of allHits) counts.set(h.item.category, (counts.get(h.item.category) ?? 0) + 1)
     return [...counts.entries()].sort((a, b) =>
-      a[0] === PRIMARY_LANGUAGE ? -1 : b[0] === PRIMARY_LANGUAGE ? 1 : a[0].localeCompare(b[0]))
+      a[0] === PRIMARY_CATEGORY ? -1 : b[0] === PRIMARY_CATEGORY ? 1 : a[0].localeCompare(b[0]))
   }, [songs, allHits])
-  const hits = useMemo(() => (language ? allHits.filter((h) => h.item.language === language) : allHits), [allHits, language])
+  // A category that disappeared from the song list (renamed in songs.json) stops filtering.
+  const activeCategory = categories.some(([c]) => c === category) ? category : ''
+  const hits = useMemo(() => (activeCategory ? allHits.filter((h) => h.item.category === activeCategory) : allHits), [allHits, activeCategory])
 
-  useEffect(() => { setSelected(0); listRef.current?.scrollToTop() }, [query, language])
+  useEffect(() => { setSelected(0); listRef.current?.scrollToTop() }, [query, activeCategory])
 
   // ---- theme
   useEffect(() => {
@@ -212,7 +213,7 @@ export function App() {
   if (!songs.length) return <Splash status={status} empty />
 
   const searching = query.trim().length > 0
-  const total = languages.reduce((n, [, c]) => n + c, 0)
+  const total = categories.reduce((n, [, c]) => n + c, 0)
   const syncing = !status!.finished || status!.state === 'skipped'
   const current = hits[selected] ?? null
   const currentNumber = current?.item.number ?? ''
@@ -314,18 +315,18 @@ export function App() {
 
           <div className="toolbar">
             <div className="chips" role="tablist">
-              <button role="tab" aria-selected={!language} className={`chip ${!language ? 'on' : ''}`} onClick={() => setLanguage('')}>
+              <button role="tab" aria-selected={!activeCategory} className={`chip ${!activeCategory ? 'on' : ''}`} onClick={() => setCategory('')}>
                 All <span className="chip-count">{total}</span>
               </button>
-              {languages.map(([lang, count]) => (
+              {categories.map(([cat, count]) => (
                 <button
-                  key={lang}
+                  key={cat}
                   role="tab"
-                  aria-selected={language === lang}
-                  className={`chip ${language === lang ? 'on' : ''}`}
-                  onClick={() => setLanguage(language === lang ? '' : lang)}
+                  aria-selected={activeCategory === cat}
+                  className={`chip ${activeCategory === cat ? 'on' : ''}`}
+                  onClick={() => setCategory(activeCategory === cat ? '' : cat)}
                 >
-                  {cap(lang)} <span className="chip-count">{count}</span>
+                  {cat} <span className="chip-count">{count}</span>
                 </button>
               ))}
             </div>
@@ -342,7 +343,7 @@ export function App() {
               hits={hits}
               selected={selected}
               favourites={library.favourites}
-              primaryLanguage={PRIMARY_LANGUAGE}
+              primaryCategory={PRIMARY_CATEGORY}
               onSelect={setSelected}
               onOpen={(s) => void open(s)}
             />
