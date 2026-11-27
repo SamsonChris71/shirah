@@ -6,11 +6,13 @@ import { join } from 'node:path'
 import { SONG_REPO } from '../shared/config.ts'
 import type { OpenResult } from '../shared/types.ts'
 import { findSong, loadState, readVerified, resolve, saveState, storeFile } from './catalog.ts'
+import { toSlideshow } from './pptx.ts'
 import { fetchFile } from './sync.ts'
 
 /**
  * Opening a song never touches the original. The verified original is copied to
- * the app's own temp folder as a read-only .ppsx, which PowerPoint opens straight
+ * the app's own temp folder as a read-only .ppsx (its declared content type
+ * switched from presentation to slideshow, or PowerPoint refuses it), which PowerPoint opens straight
  * into a full-screen slideshow (no editing window). The temp folder is wiped at
  * every start and quit, since Windows does not reliably clear temp on reboot.
  */
@@ -81,7 +83,7 @@ export async function openSong(number: string): Promise<OpenResult> {
   let dest = join(dir, `${base}.ppsx`)
   for (let i = 2; existsSync(dest); i++) dest = join(dir, `${base} (${i}).ppsx`)
   try {
-    writeFileSync(dest, buf)
+    writeFileSync(dest, toSlideshow(buf))
     chmodSync(dest, 0o444)
   } catch (e) {
     return { ok: false, message: `Could not prepare the slides: ${(e as Error).message}` }
