@@ -112,7 +112,10 @@ export function App() {
     showToast('info', `Opening ${song.number} · ${song.name}`)
     const r = await api.openSong(song.number)
     if (!r.ok) showToast('error', r.message ?? 'Could not open the slides.', 6000)
-    else recordPlay(song.number)
+    else {
+      if (r.message) showToast('info', r.message, 7000)
+      recordPlay(song.number)
+    }
   }, [showToast, recordPlay])
 
   const addToService = useCallback((song: Song) => {
