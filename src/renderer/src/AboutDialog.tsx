@@ -12,7 +12,7 @@ const YEAR = new Date().getFullYear()
 
 const FEATURES = [
   { icon: 'zap', title: 'Instant search', text: 'By number, by name, or by any line of any verse, in any Tanglish spelling.' },
-  { icon: 'screen', title: 'One key to present', text: 'Enter opens the slides straight into a slideshow.' },
+  { icon: 'screen', title: 'One key to present', text: 'Enter opens the slides in PowerPoint.' },
   { icon: 'cloud', title: 'Always up to date', text: 'New songs reach every church PC at start-up.' },
   { icon: 'shield', title: 'Originals kept safe', text: 'Slides are verified and opened as read-only copies.' }
 ]

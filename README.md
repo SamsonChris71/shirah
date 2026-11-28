@@ -1,7 +1,7 @@
 # Shirah
 
 Church song launcher. Type a song name (any Tanglish spelling), its number, or **any line of any verse**
-and press Enter: its PowerPoint opens in Presenter View (on Windows with a projector attached), or as the presentation itself when Presenter View is not possible. Built with Electron, React and TypeScript.
+and press Enter: a copy of its PowerPoint is opened. Built with Electron, React and TypeScript.
 `SPEC.md` has the full agreed requirements.
 
 ## Run
@@ -51,7 +51,7 @@ Installers are written to `dist/`. A Mac can build all three. Windows and Linux 
 | Tanglish phonetic search (sound codes, Levenshtein, ranking) | `src/shared/search/` |
 | Local song store, read-only files, hash verification | `src/main/catalog.ts` |
 | Startup sync over HTTPS (GitHub API + raw downloads, no git needed) | `src/main/sync.ts` |
-| Temp read-only `.pptx` copy → Presenter View (or the presentation itself), temp wipe | `src/main/opener.ts` |
+| Temp `.pptx` copy → opened as-is, temp wipe | `src/main/opener.ts` |
 | Silent font install (Windows installer: `build/installer.nsh`) | `src/main/fonts.ts` |
 | Lyrics out of the `.pptx` files (zip + slide XML, no dependency), cached per file hash | `src/main/pptx.ts`, `src/main/lyrics.ts` |
 | Legacy Tamil fonts (Tamil-049, Tamil Bible) → Unicode; Tamil → Tanglish for search | `src/shared/tamil/` |
