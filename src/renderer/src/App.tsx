@@ -101,7 +101,7 @@ export function App() {
   }, [])
 
   const { recordPlay, addToSetlist, toggleFavourite } = library
-  const open = useCallback(async (song: Song) => {
+  const open = useCallback(async (song: Song, slide?: number) => {
     if (!song.hasSlides) {
       showToast('error', `Song ${song.number} has no slides yet.`)
       return
@@ -110,7 +110,7 @@ export function App() {
     if (lastOpen.current.number === song.number && now - lastOpen.current.at < 1500) return // double click
     lastOpen.current = { number: song.number, at: now }
     showToast('info', `Opening ${song.number} · ${song.name}`)
-    const r = await api.openSong(song.number)
+    const r = await api.openSong(song.number, slide)
     if (!r.ok) showToast('error', r.message ?? 'Could not open the slides.', 6000)
     else {
       if (r.message) showToast('info', r.message, 7000)
@@ -190,7 +190,7 @@ export function App() {
         case 'Enter': {
           if (inPanel) return
           const h = hits[selected]
-          if (h) { e.preventDefault(); void open(h.item) }
+          if (h) { e.preventDefault(); void open(h.item, h.lyric?.slide) }
           return
         }
         case 'Escape':
@@ -219,6 +219,10 @@ export function App() {
   const total = categories.reduce((n, [, c]) => n + c, 0)
   const syncing = !status!.finished || status!.state === 'skipped'
   const current = hits[selected] ?? null
+  /** Opens a search result; one found by its lyrics starts on the matching slide. */
+  const openHit = useCallback((s: Song) => {
+    void open(s, hits.find((h) => h.item.number === s.number)?.lyric?.slide)
+  }, [hits, open])
   const currentNumber = current?.item.number ?? ''
   const lyricCount = searching ? hits.filter((h) => h.lyric).length : 0
 
@@ -348,7 +352,7 @@ export function App() {
               favourites={library.favourites}
               primaryCategory={PRIMARY_CATEGORY}
               onSelect={setSelected}
-              onOpen={(s) => void open(s)}
+              onOpen={openHit}
             />
           ) : (
             <div className="empty">
@@ -371,7 +375,7 @@ export function App() {
             yearCount={library.yearCounts.get(currentNumber) ?? 0}
             inSetlist={library.lib.setlist.some((i) => i.number === currentNumber)}
             version={version}
-            onPresent={(s) => void open(s)}
+            onPresent={openHit}
             onAdd={addToService}
             onFavourite={favourite}
           />

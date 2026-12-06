@@ -157,7 +157,7 @@ function buildMenu(): void {
 // ---------- IPC ----------
 
 ipcMain.handle('songs:list', () => loadSongs())
-ipcMain.handle('songs:open', (_e, number: string) => openSong(String(number)))
+ipcMain.handle('songs:open', (_e, number: string, slide?: number) => openSong(String(number), typeof slide === 'number' ? slide : undefined))
 ipcMain.handle('sync:status', () => status)
 ipcMain.on('sync:retry', () => void runSync())
 ipcMain.on('sync:skip', () => {

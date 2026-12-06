@@ -111,7 +111,11 @@ export function Preview({ hit, lyrics, lyricsStatus, favourite, lastPlayed, year
 
       {hit.lyric && (
         <div className="preview-jump">
-          Found on <strong>slide {hit.lyric.slide}</strong>. In the slideshow, type <kbd>{hit.lyric.slide}</kbd> <kbd>Enter</kbd> to go straight there.
+          {api.platform === 'win32' && hit.lyric.slide > 1 ? (
+            <>Found on <strong>slide {hit.lyric.slide}</strong>. PowerPoint opens on that slide; press <kbd>Shift</kbd> <kbd>F5</kbd> to present from there.</>
+          ) : (
+            <>Found on <strong>slide {hit.lyric.slide}</strong>. In the slideshow, type <kbd>{hit.lyric.slide}</kbd> <kbd>Enter</kbd> to go straight there.</>
+          )}
         </div>
       )}
 

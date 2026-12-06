@@ -13,7 +13,8 @@ const api = {
   platform: process.platform,
   initialTheme: (themeArg?.split('=')[1] === 'light' ? 'light' : 'dark') as 'dark' | 'light',
   listSongs: (): Promise<Song[]> => ipcRenderer.invoke('songs:list'),
-  openSong: (number: string): Promise<OpenResult> => ipcRenderer.invoke('songs:open', number),
+  /** `slide`: start PowerPoint's editing view on this slide (Windows only). */
+  openSong: (number: string, slide?: number): Promise<OpenResult> => ipcRenderer.invoke('songs:open', number, slide),
   onSongsChanged: (cb: () => void) => on<void>('songs:changed', cb),
   syncStatus: (): Promise<SyncStatus> => ipcRenderer.invoke('sync:status'),
   onSyncStatus: (cb: (s: SyncStatus) => void) => on('sync:status', cb),
