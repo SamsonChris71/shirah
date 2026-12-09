@@ -213,6 +213,11 @@ export function App() {
 
   const closeAbout = useCallback(() => { setAbout(null); inputRef.current?.focus() }, [])
 
+  /** Opens a search result; one found by its lyrics starts on the matching slide. */
+  const openHit = useCallback((s: Song) => {
+    void open(s, hits.find((h) => h.item.number === s.number)?.lyric?.slide)
+  }, [hits, open])
+
   if (!songs) return <Splash status={status} />
   // First boot without internet (or the download failed): nothing to search yet.
   if (!songs.length) return <Splash status={status} empty />
@@ -221,10 +226,6 @@ export function App() {
   const total = categories.reduce((n, [, c]) => n + c, 0)
   const syncing = !status!.finished || status!.state === 'skipped'
   const current = hits[selected] ?? null
-  /** Opens a search result; one found by its lyrics starts on the matching slide. */
-  const openHit = useCallback((s: Song) => {
-    void open(s, hits.find((h) => h.item.number === s.number)?.lyric?.slide)
-  }, [hits, open])
   const currentNumber = current?.item.number ?? ''
   const lyricCount = searching ? hits.filter((h) => h.lyric).length : 0
 
