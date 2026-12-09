@@ -11,6 +11,7 @@ import { Logo } from './Logo.tsx'
 import { Preview } from './Preview.tsx'
 import { Sidebar, type SideTab } from './Sidebar.tsx'
 import { Splash } from './Splash.tsx'
+import { UpdateBanner, useUpdateStatus } from './UpdateBanner.tsx'
 import { SongList, type SongListHandle } from './SongList.tsx'
 import { useLibrary } from './useLibrary.ts'
 import { currentSeason } from './season.ts'
@@ -33,6 +34,7 @@ export function App() {
   const [selected, setSelected] = useState(0)
   const [theme, setTheme] = useState<Theme>(api.initialTheme)
   const [toast, setToast] = useState<Toast | null>(null)
+  const update = useUpdateStatus()
   const [about, setAbout] = useState<AboutTab | null>(null)
   const [version, setVersion] = useState('')
   const [sideTab, setSideTab] = useState<SideTab>('service')
@@ -400,6 +402,8 @@ export function App() {
       {about && (
         <AboutDialog tab={about} version={version} songCount={songs.length} onTab={setAbout} onClose={closeAbout} />
       )}
+
+      <UpdateBanner status={update} />
 
       {toast && (
         <div key={toast.id} className={`toast ${toast.kind}`} role="status">

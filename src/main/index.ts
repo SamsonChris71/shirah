@@ -10,6 +10,7 @@ import { buildLyrics, getLyrics, lyricsStatus } from './lyrics.ts'
 import { openSong, wipeTemp } from './opener.ts'
 import { getStartup, setStartup } from './startup.ts'
 import { syncSongs } from './sync.ts'
+import { checkForUpdate, downloadUpdate, installUpdate, isReleaseUrl, startUpdater, updateStatus } from './updater.ts'
 
 // Lets tests keep data in a separate folder.
 if (process.env.SHIRAH_USER_DATA) app.setPath('userData', process.env.SHIRAH_USER_DATA)
@@ -143,7 +144,7 @@ function buildMenu(): void {
   }
   // macOS needs an Edit menu for copy/paste shortcuts in the search box.
   Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'Shirah', submenu: [{ label: 'About Shirah', click: () => showAbout('about') }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }, { role: 'quit' }] },
+    { label: 'Shirah', submenu: [{ label: 'About Shirah', click: () => showAbout('about') }, { label: 'Check for Updates…', click: () => void checkForUpdate() }, { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { type: 'separator' }, { role: 'quit' }] },
     { role: 'editMenu' },
     { label: 'View', submenu: [{ role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }, ...(app.isPackaged ? [] : [{ role: 'toggleDevTools' } as const])] },
     { role: 'windowMenu' },
@@ -180,6 +181,13 @@ ipcMain.on('report:open', (_e, url: unknown) => {
 })
 ipcMain.handle('startup:get', () => getStartup())
 ipcMain.handle('startup:set', (_e, enabled: boolean) => setStartup(enabled === true))
+ipcMain.handle('update:status', () => updateStatus())
+ipcMain.on('update:check', () => void checkForUpdate())
+ipcMain.on('update:download', () => downloadUpdate())
+ipcMain.on('update:install', () => installUpdate())
+ipcMain.on('update:open', (_e, url: unknown) => {
+  if (isReleaseUrl(url)) void shell.openExternal(url)
+})
 
 // ---------- lifecycle ----------
 
@@ -206,6 +214,7 @@ if (!app.requestSingleInstanceLock()) {
     refreshLyrics() // songs already on this computer: searchable while the update check runs
     void ensureFonts()
     void runSync()
+    startUpdater(() => win)
     app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow() })
   })
 

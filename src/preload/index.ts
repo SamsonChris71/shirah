@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import type { Library, LyricsStatus, OpenResult, Song, SongLyrics, StartupSetting, SyncStatus } from '../shared/types.ts'
+import type { Library, LyricsStatus, OpenResult, Song, SongLyrics, StartupSetting, SyncStatus, UpdateStatus } from '../shared/types.ts'
 
 function on<T>(channel: string, cb: (v: T) => void): () => void {
   const h = (_e: IpcRendererEvent, v: T) => cb(v)
@@ -34,7 +34,16 @@ const api = {
   getStartup: (): Promise<StartupSetting> => ipcRenderer.invoke('startup:get'),
   setStartup: (enabled: boolean): Promise<StartupSetting> => ipcRenderer.invoke('startup:set', enabled),
   /** The app menu asks for the About or Shortcuts panel. */
-  onShowAbout: (cb: (tab: 'about' | 'shortcuts') => void) => on('ui:about', cb)
+  onShowAbout: (cb: (tab: 'about' | 'shortcuts') => void) => on('ui:about', cb),
+  /** A newer version of Shirah itself. */
+  updateStatus: (): Promise<UpdateStatus> => ipcRenderer.invoke('update:status'),
+  onUpdateStatus: (cb: (s: UpdateStatus) => void) => on('update:status', cb),
+  checkForUpdate: (): void => ipcRenderer.send('update:check'),
+  downloadUpdate: (): void => ipcRenderer.send('update:download'),
+  /** Quits and runs the downloaded installer (Windows). */
+  installUpdate: (): void => ipcRenderer.send('update:install'),
+  /** Opens the release page (macOS / Linux). */
+  openUpdatePage: (url: string): void => ipcRenderer.send('update:open', url)
 }
 
 export type ShirahApi = typeof api

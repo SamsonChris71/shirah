@@ -767,3 +767,35 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* ---------- app update ---------- */
+.update-banner {
+  position: fixed; right: 20px; bottom: 48px;
+  display: flex; align-items: center; gap: 12px;
+  width: min(420px, calc(100% - 40px));
+  padding: 12px 12px 12px 14px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  animation: update-in .22s var(--ease);
+  z-index: 55;
+}
+.update-icon { flex: none; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--accent-strong); background: var(--accent-soft); }
+.update-icon .icon { width: 16px; height: 16px; }
+.update-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.update-title { font-size: 13.5px; font-weight: 650; color: var(--text); }
+.update-desc { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.update-bar { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; margin-top: 4px; }
+.update-bar span { display: block; height: 100%; background: var(--accent); transition: width .3s; }
+.update-btn {
+  flex: none;
+  height: 32px; padding: 0 14px; border-radius: 9px;
+  border: 0; background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.update-btn:hover { background: var(--accent-strong); }
+.update-btn:disabled { opacity: .5; cursor: default; }
+.update-close { flex: none; width: 28px; height: 28px; border-radius: 8px; }
+.update-close .icon { width: 14px; height: 14px; }
+@keyframes update-in { from { opacity: 0; transform: translateY(8px); } }

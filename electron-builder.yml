@@ -20,6 +20,15 @@ extraResources:
 # (same appId); the downloaded songs in each user's app data are kept.
 # Bump "version" in package.json for every release.
 
+# In-app updates: `npm run release` uploads the installers plus latest*.yml to a
+# draft GitHub Release here; publishing the draft makes installed apps see it.
+# Windows downloads and installs it; macOS/Linux are pointed to the release page.
+publish:
+  provider: github
+  owner: SamsonChris71
+  repo: shirah
+  releaseType: draft
+
 win:
   icon: build/icon.ico
   target:

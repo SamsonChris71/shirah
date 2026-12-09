@@ -4,6 +4,7 @@ import type { StartupSetting } from '../../shared/types.ts'
 import { api } from './api.ts'
 import { Icon } from './Icon.tsx'
 import { Logo } from './Logo.tsx'
+import { updateLine, useUpdateStatus } from './UpdateBanner.tsx'
 
 export type AboutTab = 'about' | 'shortcuts' | 'settings'
 
@@ -92,7 +93,7 @@ export function AboutDialog({ tab, version, songCount, onTab, onClose }: {
             </div>
           </div>
         ) : tab === 'settings' ? (
-          <Settings />
+          <Settings version={version} />
         ) : (
           <div className="shortcuts">
             <h3>Keyboard shortcuts</h3>
@@ -117,7 +118,9 @@ const SIGN_IN_WHERE =
     : api.platform === 'darwin' ? 'You can also turn it off in System Settings › General › Login Items.'
       : 'Uses your desktop’s autostart folder.'
 
-function Settings() {
+function Settings({ version }: { version: string }) {
+  const update = useUpdateStatus()
+  const busyUpdate = update?.state === 'checking' || update?.state === 'downloading'
   const [startup, setStartup] = useState<StartupSetting | null>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => { void api.getStartup().then(setStartup) }, [])
@@ -153,6 +156,16 @@ function Settings() {
           >
             <span className="switch-knob" />
           </button>
+        </li>
+        <li>
+          <span className="setting-icon"><Icon name="refresh" /></span>
+          <div className="setting-text">
+            <span className="setting-title">Updates</span>
+            <span className="setting-desc">{updateLine(update, version)}</span>
+          </div>
+          {update?.state === 'ready'
+            ? <button className="update-btn" onClick={() => api.installUpdate()}>Restart now</button>
+            : <button className="update-btn" disabled={busyUpdate} onClick={() => api.checkForUpdate()}>Check now</button>}
         </li>
       </ul>
     </div>

@@ -89,3 +89,19 @@ export interface Library {
   plays: Play[]
   setlist: SetlistItem[]
 }
+
+export type UpdateState = 'idle' | 'checking' | 'available' | 'downloading' | 'ready' | 'current' | 'error'
+
+/** A newer version of Shirah itself (not the songs). */
+export interface UpdateStatus {
+  state: UpdateState
+  /** The newer version, e.g. "0.1.7". */
+  version?: string
+  /** Download progress 0–100 while state is 'downloading'. */
+  percent?: number
+  /** Release page, for platforms that cannot install the update themselves. */
+  url?: string
+  /** True where the app downloads and installs the update itself (Windows). */
+  canInstall: boolean
+  message?: string
+}

@@ -2,6 +2,8 @@
 //
 //   npm run dist:all                 # every platform this computer can build
 //   npm run dist:all -- win linux    # only the ones named (win, mac, linux)
+//   npm run release                  # same, and upload to a draft GitHub Release
+//                                    # (needs GH_TOKEN; see README "Releasing")
 //
 // The app is compiled once, then electron-builder makes each platform's installer.
 // A platform that fails does not stop the others; a summary is printed at the end
@@ -23,7 +25,13 @@ const PLATFORMS = {
   linux: { label: 'Linux', flag: '--linux', match: (f) => f.startsWith(`Shirah-${version}-linux-`) && /\.(deb|AppImage)$/.test(f) }
 }
 
-const asked = process.argv.slice(2).map((a) => a.toLowerCase().replace(/^windows$/, 'win').replace(/^(macos|darwin|osx)$/, 'mac'))
+const publish = process.argv.includes('--publish')
+if (publish && !process.env.GH_TOKEN) {
+  console.error('GH_TOKEN is not set. Make a GitHub token with Contents: read and write on the release repo, then run:\n  GH_TOKEN=<token> npm run release')
+  process.exit(2)
+}
+
+const asked = process.argv.slice(2).filter((a) => a !== '--publish').map((a) => a.toLowerCase().replace(/^windows$/, 'win').replace(/^(macos|darwin|osx)$/, 'mac'))
 const unknown = asked.filter((a) => !PLATFORMS[a])
 if (unknown.length) {
   console.error(`Unknown platform: ${unknown.join(', ')}. Use any of: win, mac, linux.`)
@@ -57,7 +65,7 @@ for (const t of targets) {
   for (const f of safeList(dist)) if (p.match(f)) rmSync(join(dist, f), { force: true })
   banner(`Building the ${p.label} installer`)
   const started = Date.now()
-  const ok = run(['electron-builder', p.flag, '--publish', 'never'])
+  const ok = run(['electron-builder', p.flag, '--publish', publish ? 'always' : 'never'])
   const files = safeList(dist).filter(p.match)
   results.push({ ...p, ok: ok && files.length > 0, files, secs: Math.round((Date.now() - started) / 1000) })
 }
@@ -68,6 +76,7 @@ for (const r of results) {
   for (const f of r.files) console.log(`    dist/${f}  ${(statSync(join(dist, f)).size / 1048576).toFixed(1)} MB`)
 }
 for (const s of skipped) console.log(`- ${PLATFORMS[s].label}  skipped (build it on a Mac)`)
+if (publish && results.some((r) => r.ok)) console.log(`\nUploaded to a draft release v${version}. Open https://github.com/SamsonChris71/shirah/releases, add notes and click Publish.`)
 process.exit(results.every((r) => r.ok) ? 0 : 1)
 
 function safeList(dir) {
